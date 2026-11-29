@@ -8,8 +8,6 @@
 
 ```powershell
 python scripts/worldcup_photos.py
-php scripts/check-worldcup-photos.php
-python -m unittest discover -s tests -p test_worldcup_photos.py
 ```
 
 默认使用已提交的 `data/worldcup/player-photos/catalog.json` 下载清单，断点续传、有限并发、失败重试，校验 MIME、实际解码、尺寸、SHA-256 和文件名；已有效缓存不重复下载。`availability.json` 记录下载结果。浏览器只读取本站文件，不依赖第三方热链；本机缺少图片或加载失败时显示号码，不阻塞数据页面。图片约 12.2 MiB，缓存目录 `public/assets/images/player-photos/` 被 Git 忽略，换机器需要重新执行下载。

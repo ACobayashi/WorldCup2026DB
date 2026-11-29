@@ -11,10 +11,9 @@ php scripts/install.php
 python scripts/prepare-worldcup-pilot.py
 php scripts/import-worldcup.php data/worldcup/pilot.json --dry-run
 php scripts/import-worldcup.php data/worldcup/pilot.json
-php scripts/check-worldcup-import.php
 ```
 
-`install.php` 以 CREATE TABLE IF NOT EXISTS 增补六张表，既有八张世界杯表和四张团队/公共表不清空、不重建，共 18 张。等价增量 SQL 为 `data/migrations/002-worldcup-import.sql`，不能用初始化脚本代替未来的 ALTER 迁移。
+`install.php` 初始化当前 20 张表，保留现有记录。旧版世界杯导入结构的增量 SQL 位于 `data/migrations/002-worldcup-import.sql`。
 
 导入器仅限 CLI，使用数据库命名锁和事务；相同内容哈希再次导入返回 `already_imported`。`--dry-run` 执行约束验证后回滚。成功批次、清单和计数保存在 `wc_import_batches`；球队、球员、比赛、场馆的外部编号保存在带外键的 `wc_source_mappings`。同一来源编号改指另一个实体会被拒绝，不按球衣号码静默合并身份。
 
@@ -22,7 +21,7 @@ php scripts/check-worldcup-import.php
 
 新增四张业务表为 `wc_match_appearances`、`wc_player_match_stats`、`wc_team_match_stats`、`wc_match_events`，保存首发/替补、球员单场统计、球队单场统计和事件。单场助攻、出场分钟等未知值仍为 NULL，真实零值为 0；补时分钟单列。
 
-`pilot.json` 是已验收样本的导入适配结果：三支球队引用、阿尔及利亚 26 名球员、两场小组赛。原始快照、许可证与待核实姓名差异见 `../samples/worldcup2026/README.md`。比赛状态适配只针对本样本已核实的完整小组赛赛果，不将 FIFA 的数值状态直接当网站枚举。
+`pilot.json` 是样本的导入适配结果：三支球队引用、阿尔及利亚 26 名球员、两场小组赛。原始快照、许可证与待核实姓名差异见[样本来源](../samples/worldcup2026/PROVENANCE.md)。比赛状态适配只针对本样本已核实的完整小组赛赛果，不将 FIFA 的数值状态直接当网站枚举。
 
 本地 PHP 页面 `/worldcup/` 查询已入库的球队、球员和赛程；静态 Pages 演示独立。详细统计、阵容、事件已接入比赛详情页。
 
@@ -30,7 +29,6 @@ php scripts/check-worldcup-import.php
 
 ```powershell
 python scripts/worldcup_full.py
-python -m unittest discover -s tests -p 'test_worldcup*.py'
 php scripts/import-worldcup.php data/worldcup/full/core.json --dry-run
 php scripts/import-worldcup.php data/worldcup/full/core.json
 ```
@@ -50,10 +48,8 @@ php scripts/import-worldcup.php data/worldcup/full/core.json
 ```powershell
 php scripts/install.php
 python scripts/worldcup_full.py --details
-python -m unittest discover -s tests -p 'test_worldcup*.py'
 php scripts/import-worldcup.php data/worldcup/full/complete.json --dry-run
 php scripts/import-worldcup.php data/worldcup/full/complete.json
-php scripts/check-worldcup-full.php
 ```
 
 本机已实际导入并通过验收，另在独立空数据库验证了“初始化 SQL + complete 数据包”直接导入与重复导入跳过，不依赖先前小样本状态。数据包涵盖全部 104 场的已选核心字段，不表示采集了外部网站的所有字段或功能：
@@ -77,4 +73,4 @@ php scripts/check-worldcup-full.php
 
 缺失与范围边界：单场助攻、出场分钟保持 NULL；事件分钟保留源文本，不根据 90 以上的数字猜测常规补时或加时阶段；进攻/控球等五类核心球队指标入库，CONTEST 控球比例、xG、跑动距离等未纳入的指标仍在原始快照中，报告列出其数量；未验证的照片、评分、热力图不生成数据。不把 FIFA 赛季统计的 1,259 个键当作本届最终名单，也不将赛季汇总复制为每场记录。
 
-导入器显式使用 UTC 数据库会话，成功内容按哈希跳过，数据变更通过经核验的新快照更新已有记录。不会自动删除新快照中未出现的旧记录；后续名单替换、撤销事件等刷新需求需增加明确迁移/删除策略。`check-worldcup-full.php` 校验本次固定快照的实际入库状态（28 项）；`check-worldcup-import.php` 做 10 项无残留回滚检查。47 项 Python 校验覆盖离线重建及错误源数据拒绝。详细统计已接入比赛详情，国家队页面展示简洁球员名单、出场和进球统计；另已实现积分榜和淘汰赛图，见 `docs/worldcup-pages.md`。
+导入器显式使用 UTC 数据库会话，成功内容按哈希跳过，数据变更通过经核验的新快照更新已有记录。不会自动删除新快照中未出现的旧记录。比赛详情、国家队名单、积分榜和淘汰赛图的使用方式见[世界杯网页功能](../../docs/worldcup-pages.md)。

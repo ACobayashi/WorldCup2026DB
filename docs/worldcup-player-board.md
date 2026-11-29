@@ -10,11 +10,9 @@
 python scripts/worldcup_player_metrics.py
 python scripts/worldcup_goalkeeper_metrics.py
 php scripts/import-player-metrics.php
-php scripts/check-worldcup-players.php
-python -m unittest discover -s tests -p test_worldcup_player_metrics.py
 ```
 
-新机器先按 `data/worldcup/README.md` 初始化并导入 `full/complete.json`。完整初始化 SQL 已包含新列；现有库由扩展导入脚本检查列存在性后执行 `003-player-advanced-stats.sql`。DDL 在事务外执行且不清空表，3288 行更新在事务中完成，失败回滚；相同内容哈希跳过。可传数据文件路径及 `--dry-run` 做事务回滚验证。成功批次写入既有 `wc_import_batches`。
+新机器先按[数据导入说明](../data/worldcup/IMPORT.md)初始化并导入 `full/complete.json`。完整初始化 SQL 已包含新列；现有库由扩展导入脚本检查列存在性后执行 `003-player-advanced-stats.sql`。DDL 在事务外执行且不清空表，3288 行更新在事务中完成，失败回滚；相同内容哈希跳过。可传数据文件路径及 `--dry-run` 做事务回滚验证。成功批次写入既有 `wc_import_batches`。
 
 扩展数据来自 Hesham El Alamy 的 [Worldcup26](https://github.com/Alamyy/Worldcup26)，沿用 CC BY 4.0 署名，具体 CSV 为 `player_in_possession_distributions.csv` 与 `player_out_of_possession.csv`。选取 17 项逐场进攻/防守指标，如传中、破线、推进、拦截、解围、封堵、夺回球权、对抗和抢断。源快照、URL、原响应及选取后哈希保存在 `data/worldcup/player-metrics/`。精确采集时间未记录，保留 null，缓存写入时间单列。原始姓名、比赛、球队、球员、号码和出场记录逐字段核对；第 47 场及截断姓名沿用已验证的定向映射，不建立新的模糊匹配。
 
@@ -61,8 +59,6 @@ python -m unittest discover -s tests -p test_worldcup_player_metrics.py
 
 模型 `PlayerBoard`、控制器 `PlayerController`、球员及榜单视图分别承担 M/V/C 职责。个人 API `action=player&id=...&match_id=...` 返回赛事汇总、位置雷达、球队全部赛程、选中单场及已记录事件。所有输入按白名单验证，名称转义，图形由数值生成 SVG，无额外前端依赖。
 
-## 验收
-
-`check-worldcup-players.php` 验证四类位置、未上场球员、赛事与球队汇总一致性、全部可用榜单、并列、位置过滤、单场切换、错误输入及缺失值/零分母边界。扩展清洗有 7 项 Python 检查，覆盖身份变动、重复、缺行、异常计数和空值。原有页面、世界杯、积分榜及导入检查保持通过。
+## 页面预览
 
 桌面排版与实际数据已完成浏览器检查。门将个人页和扑救榜预览分别位于 `docs/screenshots/goalkeeper-profile.png`、`goalkeeper-saves-leaderboard.png`；赛程组合筛选与比赛阵容门将数据预览位于 `match-search-filter.png`、`match-goalkeeper-data.png`。

@@ -18,10 +18,4 @@
 
 普通新机器使用已提交快照即可，无需联网抓取站位。需要重新采集时执行 `python scripts/worldcup_formations.py`（复用照片脚本的 Python/Pillow 环境）；下载 10 个轮次和 104 场阵容，有缓存、有限并发与失败重试。源码中保存精确匹配规则，不做模糊姓名合并。清洗完成后一次性写入快照，不改数据库。
 
-```powershell
-python -m unittest discover -s tests -p test_worldcup_formations.py
-php scripts/check-worldcup-formations.php
-php scripts/check-worldcup-pages.php
-```
-
-验收覆盖全部比赛首发、坐标和事件归属，错误号码、错误球员 ID、重复/缺失首发、非法坐标与阵型拒绝。数据库校验临时修改一名首发以验证过期站位拒绝，事务最终回滚。浏览器检查桌面及 412 像素窄屏，实际点击球员后核对选中决赛。预览见 `docs/screenshots/match-formation.jpg`。
+预览：[桌面版](screenshots/match-formation.jpg) · [窄屏版](screenshots/match-formation-mobile.jpg)。

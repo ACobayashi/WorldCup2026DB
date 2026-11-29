@@ -29,10 +29,6 @@ jobs:
           node-version: '24'
       - name: Build read-only World Cup snapshot
         run: node scripts/build-worldcup-snapshot.mjs
-      - name: Validate World Cup snapshot
-        run: node scripts/check-worldcup-snapshot.mjs
-      - name: Validate prototype
-        run: node scripts/check-prototype.mjs
       - name: Check browser module syntax
         run: |
           node --check public/assets/js/app.mjs

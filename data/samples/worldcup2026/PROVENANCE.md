@@ -17,7 +17,6 @@
 
 ```powershell
 python scripts/worldcup_data.py
-python -m unittest discover -s tests -p test_worldcup_data.py
 ```
 
 如果本机还保存着上一步的审计缓存，可以重新封装原始样本：

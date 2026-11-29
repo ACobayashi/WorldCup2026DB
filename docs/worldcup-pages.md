@@ -10,7 +10,7 @@
 
 开场使用本仓库原有的 `stadium-night.jpg` 和用户提供的足球图 `football-photo.png`；足球原图保留，圆形边缘由 CSS 呈现。球场照片原作者 Pure-football，CC BY-SA 3.0，入口内保留来源链接；年份、轨道与网格由本项目的 CSS 绘制。
 
-预览：[新版开场](screenshots/worldcup-entrance-football.jpg)、[条带拉开中段](screenshots/worldcup-strip-pull.jpg)、[右上角图标控件](screenshots/worldcup-theme-icons.jpg)。`node scripts/check-prototype.mjs` 验证主题初始化、存储受限、开场跳过条件及条带高度和错位节奏。本轮浏览器验收覆盖 PHP 页面主题图标、返回开场、正常入场及 Escape 中断后的清理；共享静态页面另在实际 320/390/844px iframe 视口验证无横向溢出、控件贴齐右侧及动画收尾。临时测试容器已删除。
+预览：[新版开场](screenshots/worldcup-entrance-football.jpg)、[条带拉开中段](screenshots/worldcup-strip-pull.jpg)、[右上角图标控件](screenshots/worldcup-theme-icons.jpg)。
 
 ## 比赛详情
 
@@ -19,10 +19,6 @@
 模型 `MatchDetail` 读取名单、统计与事件；`MatchController` 在验证比赛存在后组装详情；视图负责转义及排版。`action=match` 增加 lineups/statistics/events 字段，原有比分和支持字段兼容。
 
 国旗为本地 SVG，来自 lipis/flag-icons（MIT），署名见 `public/assets/images/flags/CREDITS.md` 和 LICENSE。按固定 FIFA 代码白名单选取，不直接使用数据库图片 URL。
-
-验证命令：`php scripts/check-worldcup-pages.php`、`php scripts/check-worldcup.php`、`node scripts/check-prototype.mjs`。新增页面验收使用本机已导入的完整快照，不写入数据库。
-
-当前浏览器自动视觉检查被工具中止：该 Windows 浏览器不支持 URL 策略检查。已停止该检查路径；接口与服务器渲染输出均进行验收，不将其表述为已完成浏览器视觉验收。
 
 ## 国家队页面
 
@@ -41,8 +37,6 @@
 `Standings` 模型提供纯函数排名及数据库汇总，`StandingsController` 提供只读 `action=standings` 和 `action=bracket`。原 `groups` 接口保持分组名单和分页合约。`data/worldcup/standings-reference.json` 是早期懂球帝 26123 赛季快照的最小字段提取，仅供独立验收；来源链接、原响应 SHA 和时间未知说明保留，运行时不请求外站。48 队的名次及七项数值均与该参考一致。
 
 淘汰赛按本届实际比赛编号的胜者关系排列，而非开球时间或列表下标。`knockout-paths.json` 从 FIFA 响应的 W73 等名额字段提取，并按上述规程第 12 条核对，保留源响应哈希。图中有 31 场争冠对阵、30 条连接线，三四名决赛单列；每个节点从本地数据库读取球队、比分和实际胜者。数据关系冲突时给出提示并隐藏连线。较窄屏幕使用可键盘聚焦的横向滚动区域。
-
-`php scripts/check-worldcup-standings.php`：491 项规则边界、48 队独立排名/统计核对和晋级关系检查。`php scripts/check-worldcup-pages.php`：327 项比赛、48 队和积分/淘汰赛页面输出检查。均不保留测试数据。原 42 项世界杯、30 项留言、28 项全量导入验收继续通过。
 
 ## 个人面板与球员榜
 

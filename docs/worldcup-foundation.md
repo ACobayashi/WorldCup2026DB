@@ -9,7 +9,6 @@
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-local.ps1 -XamppRoot D:\WebDev
 # 对已配置的数据库补建新表。CREATE TABLE IF NOT EXISTS 不会升级已存在的表结构。
 D:\WebDev\php\php.exe scripts/install.php
-D:\WebDev\php\php.exe scripts/check-worldcup.php
 ```
 
 - `/worldcup/` 或 `/worldcup/index.php`：数据库模式。PHP 内置服务器使用 `public/router.php`；Apache 目录入口使用 `public/worldcup/.htaccess`。
@@ -19,7 +18,7 @@ D:\WebDev\php\php.exe scripts/check-worldcup.php
 - `?view=teams&id=球队ID`、`?view=matches&id=比赛ID`：详情。
 - `/admin.php`：沿用团队账号登录。成员可以查看自己的支持记录，赛事工作台仅管理员可访问；没有为世界杯新建账号体系。
 
-数据库模式查询失败返回 503，无数据返回空列表；两者不会自动切换到静态示例。本机已导入全量球队、名单、赛程和全部 104 场的核心阵容/统计/事件数据；支持记录不预置。测试数据只在事务中使用并回滚。导入命令、新增的六张表、覆盖情况和已知差异见 [数据库导入说明](../data/worldcup/README.md)。比赛阵容、技术统计、事件、国家队完整名单、小组积分与淘汰赛图已接入页面，见 [网页功能说明](worldcup-pages.md)。
+数据库模式查询失败返回 503，无数据返回空列表；两者不会自动切换到静态示例。赛事数据覆盖全部 104 场核心阵容、统计和事件，支持记录不预置。导入命令和已知差异见[数据库导入说明](../data/worldcup/IMPORT.md)，页面入口见[网页功能说明](worldcup-pages.md)。
 
 ## 当前能力
 
@@ -105,7 +104,3 @@ erDiagram
 | 工作台 | controllers/AdminController.php；views/admin.php | 共用登录的后台编辑、审计和导入入口 |
 
 以上路径相对 `app/worldcup/`。公共分页查询和参数校验分别集中于 ReadModel、ReadController。成员领取功能时同时承担该功能的 M/V/C 文件，保留个人 Git 提交证据；当前框架不代表已经满足全体成员的个人 MVC 贡献要求。
-
-## 验证
-
-`scripts/check-worldcup.php` 使用事务并最终回滚测试数据，覆盖约束、分页、搜索转义、北京时间日期边界、比分语义、数据库票数、用户隔离、权限、CSRF、未实现写入的 501、页面转义及清理。运行前应先安装表结构；只用于开发数据库。
