@@ -26,10 +26,10 @@ WorldCup2026DB/
 │   ├── worldcup/          # 导入数据、快照、来源说明
 │   ├── team/              # 团队成品 PDF、PPT、录屏
 │   └── personal/
-│       ├── lin-ziyuan/
-│       ├── yan-yuanyu/
-│       ├── ma-yuxiang/
-│       └── han-yuchen/
+│       ├── 林子媛/
+│       ├── 严苑毓/
+│       ├── 马禹翔/
+│       └── 韩羽宸/
 ├── docs/                  # 数据说明和界面截图
 └── scripts/               # 初始化、导入和本地启动
 ```
@@ -75,7 +75,7 @@ php scripts/publish-bundled-coursework.php --admin 管理员用户名
 
 首条命令只检查文件、不连接数据库，发现缺项返回非零。第二条只为已有文件建立发布记录，保留已登记的草稿、外链和发布状态，跳过缺失的文件。命令不会迁移或修改线上站点，除非运维人员明确在目标部署上执行。没有管理员时，可按部署文档使用 `scripts/create-user.php` 创建；CLI 账号密码仍为 12–72 字节，与当前普通用户网页注册规则不同。
 
-网站支持 PDF、ZIP、DOCX、PPTX、MP4，上传单文件上限为 50 MiB。成员可维护自己的个人作业，团队作业由管理员维护。运行时上传位于 `data/team/uploads/` 或 `data/personal/<成员>/uploads/`，不纳入提交。备份数据库时应一并备份运行时上传，另行保管配置和密码。
+网站支持 PDF、ZIP、DOCX、PPTX、MP4，上传单文件上限为 50 MiB。成员可维护自己的个人作业，团队作业由管理员维护。新上传的文件位于 `data/team/uploads/` 或 `data/personal/<中文姓名>/uploads/`，不纳入提交。旧的个人作业记录仍可读取拼音目录下的原有文件；原路径不存在时，读取中文目录下的对应文件。备份数据库时应一并备份运行时上传，另行保管配置和密码。
 
 ## 静态预览
 

@@ -14,6 +14,13 @@ final class CourseworkFile {
   ];
   public function __construct(private readonly \PDO $db) {}
 
+  public static function storageDirectory(string $owner): string {
+    if ($owner === 'team') return 'team';
+    $members = require \PROJECT_ROOT . '/config/team.php';
+    if (!isset($members[$owner])) throw new \InvalidArgumentException('Unknown coursework owner.');
+    return 'personal/' . $members[$owner]['name'];
+  }
+
   public function listing(?array $editor = null): array {
     $where = $editor ? ($editor['role'] === 'admin' ? '' : ' WHERE owner_slug=:owner') : " WHERE status='published'";
     $order = $editor ? 'id DESC' : 'published_at DESC, id DESC';
@@ -47,13 +54,13 @@ final class CourseworkFile {
     }
     $size = filesize($file['tmp_name']);
     if (!$size || $size > self::MAX_BYTES) throw new HttpError(413, '文件大小需在 1 字节至 50 MiB 之间。');
-    $relative = 'uploads/' . bin2hex(random_bytes(20)) . '.' . $extension;
-    $folder = \PROJECT_ROOT . '/data/' . ($owner === 'team' ? 'team' : 'personal/' . $owner);
+    $directory = self::storageDirectory($owner);
+    $stored = $directory . '/uploads/' . bin2hex(random_bytes(20)) . '.' . $extension;
+    $folder = \PROJECT_ROOT . '/data/' . $directory;
     if (!is_dir($folder . '/uploads') && !mkdir($folder . '/uploads', 0700, true) && !is_dir($folder . '/uploads')) throw new \RuntimeException('Cannot create coursework storage.');
-    $path = $folder . '/' . $relative;
+    $path = \PROJECT_ROOT . '/data/' . $stored;
     if (!move_uploaded_file($file['tmp_name'], $path)) throw new \RuntimeException('Cannot store uploaded coursework.');
     chmod($path, 0600);
-    $stored = ($owner === 'team' ? 'team/' : 'personal/' . $owner . '/') . $relative;
     try {
       $query = $this->db->prepare("INSERT INTO coursework_files (owner_slug, assignment_no, title, original_name, stored_name, mime_type, file_size, sha256, uploaded_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
       $query->execute([$owner, $number, $title, $name, $stored, $mime, $size, hash_file('sha256', $path), $user['id']]);
@@ -119,7 +126,14 @@ final class CourseworkFile {
 
   private function path(array $row): string {
     $root = realpath(\PROJECT_ROOT . '/data');
-    $path = realpath(\PROJECT_ROOT . '/data/' . $row['stored_name']);
+    $stored = $row['stored_name'];
+    $path = realpath(\PROJECT_ROOT . '/data/' . $stored);
+    $owner = $row['owner_slug'];
+    $oldPrefix = 'personal/' . $owner . '/';
+    // Existing records may still point to the previous pinyin directory.
+    if ($path === false && $owner !== 'team' && str_starts_with($stored, $oldPrefix)) {
+      $path = realpath(\PROJECT_ROOT . '/data/' . self::storageDirectory($owner) . '/' . substr($stored, strlen($oldPrefix)));
+    }
     if (!$path || !$root || !str_starts_with($path, $root . DIRECTORY_SEPARATOR) || !is_file($path) || !is_readable($path) || filesize($path) !== (int) $row['file_size']) throw new HttpError(404, '文件暂不可用，请联系提交者。');
     return $path;
   }

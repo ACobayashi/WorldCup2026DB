@@ -34,8 +34,9 @@ foreach ($labels['team'] as $number => $title) {
   $slots[] = ['team', $number, $title, "team/FOURWARD_{$title}(2410936_2413682_2410933_2410673).{$extension}", $extension];
 }
 foreach ($members as $slug => $identity) {
+  $directory = CourseworkFile::storageDirectory($slug);
   foreach ($labels['personal'] as $number => $title) {
-    $slots[] = [$slug, $number, $title, "personal/{$slug}/作业{$number}({$identity}).zip", 'zip'];
+    $slots[] = [$slug, $number, $title, "{$directory}/作业{$number}({$identity}).zip", 'zip'];
   }
 }
 
